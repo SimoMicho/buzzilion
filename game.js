@@ -1067,10 +1067,31 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => requestAnimationFrame(relayout));
 // keep the ground and the bee just above the question card whenever the card changes size (answer box, reveal, new question)
-// phones: the on-screen keyboard shrinks and scrolls the visual viewport without a window resize, so a layout taken while
-// typing left the ground near the top of the screen after the keyboard closed. Re-place the scene when it opens or closes.
-if (window.visualViewport) { visualViewport.addEventListener('resize', () => requestAnimationFrame(relayout)); visualViewport.addEventListener('scroll', () => requestAnimationFrame(relayout)); }
-$('ansInput').addEventListener('blur', () => { for (const ms of [120, 400, 800]) setTimeout(() => requestAnimationFrame(relayout), ms); });
+/* ---------- phones: the on-screen keyboard ----------
+   iOS Safari doesn't resize the page for the keyboard: it slides over the bottom and pans the visible area, and no window
+   resize fires. So we track the visual viewport (the part you can actually see) and publish it as CSS variables:
+   --vvh visible height, --vvt how far it is panned down, --kb how much of the page the keyboard covers. The phone CSS docks
+   the question card on top of the keyboard and pins the HUD to the top of what's visible, and the scene is re-placed so the
+   tower and bee fill the gap in between. Android Chrome resizes the page itself (interactive-widget in the viewport tag). */
+function syncViewport() {
+  const vv = window.visualViewport, root = document.documentElement;
+  const layoutH = root.clientHeight || innerHeight;
+  const vh = vv ? vv.height : innerHeight, top = vv ? Math.max(0, vv.offsetTop) : 0;
+  const kb = Math.max(0, Math.round(layoutH - top - vh));
+  root.style.setProperty('--vvh', Math.round(vh) + 'px');
+  root.style.setProperty('--vvt', Math.round(top) + 'px');
+  root.style.setProperty('--kb', kb + 'px');
+  document.body.classList.toggle('kb', kb > 80);
+  // the page itself never scrolls; undo any scroll iOS does to bring the input into view
+  if (scrollX || scrollY) scrollTo(0, 0);
+  requestAnimationFrame(relayout);
+}
+syncViewport();
+addEventListener('resize', syncViewport);
+addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }, { passive: true });
+if (window.visualViewport) { visualViewport.addEventListener('resize', syncViewport); visualViewport.addEventListener('scroll', syncViewport); }
+// the keyboard animates; catch the final size in case the browser fires its last event early
+for (const ev of ['focus', 'blur']) $('ansInput').addEventListener(ev, () => { for (const ms of [60, 300, 650]) setTimeout(syncViewport, ms); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (VIEW === 'game') requestAnimationFrame(relayout); }).observe($('qPanel'));
 setInterval(() => { if (VIEW === 'title' && $('modal').hidden && $('page').hidden) renderTitle(); }, 30000);
 

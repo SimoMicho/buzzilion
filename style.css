@@ -12,7 +12,7 @@ body{font-variant-ligatures:none;background:#1d1135;color:var(--ink);font:18px/1
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px dashed var(--neon);outline-offset:3px}
 [hidden]{display:none!important}
-#scene{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;z-index:0}
+#scene{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
 .crt{position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.35))}
 .blink{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -429,3 +429,43 @@ body.home-freq .title .sub{color:#2ee6c9}
 @keyframes qout{to{opacity:0;transform:translateX(-40px)}}
 @keyframes qin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#qPanel.deal>*,#qPanel.leave>*{animation:none!important}}
+
+/* ---------- phones: fit the visible screen, keyboard open or closed ----------
+   game.js keeps --vvh (visible height), --vvt (how far iOS panned the view) and --kb (height the keyboard covers) up to date.
+   The page never scrolls; the HUD pins to the top of what's visible and the question card rides on top of the keyboard,
+   with the tower and bee in the band between them. */
+@media (max-width:700px){
+  html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+  .hud{top:var(--vvt,0px)}
+  .menubtn{top:calc(var(--vvt,0px) + 12px)}
+  .dock{bottom:var(--kb,0px);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #qPanel{max-height:calc(var(--vvh,100dvh) - 120px);overflow-y:auto;overscroll-behavior:contain}
+  .qmeta{margin-bottom:4px}
+  .dock.freqmode .qtext .fprompt{font-size:18px}
+  .dock.freqmode .qtext .fsub{font-size:13px;line-height:1.4;margin-top:6px}
+  /* 16px or more stops iOS from zooming the page when the answer box is tapped */
+  #ansInput{font-size:18px;min-height:48px;padding:8px 12px}
+  #ansForm{gap:8px}
+  .answerzone,.reveal{margin-top:8px}
+  .results{bottom:calc(var(--kb,0px) + 12px);max-height:calc(var(--vvh,100dvh) - 90px)}
+  .modal{top:var(--vvt,0px);bottom:var(--kb,0px)}
+  .modalbox{max-height:calc(var(--vvh,100dvh) - 90px)}
+  .page{top:var(--vvt,0px);bottom:var(--kb,0px)}
+  .popup{top:calc(var(--vvt,0px) + var(--vvh,100dvh) * .32)}
+  .altbanner{top:calc(var(--vvt,0px) + 84px)}
+
+  /* keyboard open: about half the screen is left, so trim everything that isn't the question, the timer or the answer box */
+  body.kb .dock{padding-bottom:6px}
+  body.kb #qPanel{padding:8px 10px;max-height:calc(var(--vvh,100dvh) - 40px)}
+  /* small phones: the question gives up lines (3 down to 1) before the answer box is ever pushed under the keyboard */
+  body.kb .qtext{height:clamp(calc(1.5em + 2px), calc(var(--vvh,100dvh) - 200px), calc(4.5em + 2px))}
+  body.kb .qmeta{display:none}
+  body.kb .dock.freqmode .qtext .fsub{display:none}
+  body.kb .hud{padding-top:6px}
+  body.kb .menubtn{top:calc(var(--vvt,0px) + 6px);width:40px;height:40px}
+  body.kb .hudr small{display:none}
+  body.kb .hudr b{font-size:18px}
+  body.kb .answerzone{margin-top:6px}
+  body.kb .timer{margin-bottom:6px}
+  body.kb .altbanner{display:none}
+}
