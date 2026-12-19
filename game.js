@@ -1066,6 +1066,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && !typing && G && G.state === 'reveal') { e.preventDefault(); advance(); }
 });
 addEventListener('resize', () => requestAnimationFrame(relayout));
+// keep the ground and the bee just above the question card whenever the card changes size (answer box, reveal, new question)
+if (window.ResizeObserver) new ResizeObserver(() => { if (VIEW === 'game') requestAnimationFrame(relayout); }).observe($('qPanel'));
 setInterval(() => { if (VIEW === 'title' && $('modal').hidden && $('page').hidden) renderTitle(); }, 30000);
 
 /* ---------- boot ---------- */

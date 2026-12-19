@@ -235,7 +235,8 @@ body.view-title #hud{display:none}
   .buzzcol{flex-direction:row;justify-content:center}
   .buzzer{width:100%;height:48px;box-shadow:0 4px 0 #8a1240,0 0 14px rgba(255,77,141,.45)}
   .buzzer small{display:none}
-  .qtext{font-size:17px;height:calc(3 * 1.5em + 2px)}
+  /* flex:none so the column layout can't stretch the box to the whole question; it stays 3 lines and follows the reader */
+  .qtext{flex:none;font-size:17px;height:calc(3 * 1.5em + 2px)}
   .dock.revealing .qtext{height:auto}
   .dock{padding:0 8px 10px}
   #qPanel{max-height:calc(56vh - 10px);padding:10px 12px}
