@@ -1067,6 +1067,10 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', () => requestAnimationFrame(relayout));
 // keep the ground and the bee just above the question card whenever the card changes size (answer box, reveal, new question)
+// phones: the on-screen keyboard shrinks and scrolls the visual viewport without a window resize, so a layout taken while
+// typing left the ground near the top of the screen after the keyboard closed. Re-place the scene when it opens or closes.
+if (window.visualViewport) { visualViewport.addEventListener('resize', () => requestAnimationFrame(relayout)); visualViewport.addEventListener('scroll', () => requestAnimationFrame(relayout)); }
+$('ansInput').addEventListener('blur', () => { for (const ms of [120, 400, 800]) setTimeout(() => requestAnimationFrame(relayout), ms); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (VIEW === 'game') requestAnimationFrame(relayout); }).observe($('qPanel'));
 setInterval(() => { if (VIEW === 'title' && $('modal').hidden && $('page').hidden) renderTitle(); }, 30000);
 
