@@ -440,7 +440,20 @@ body.home-freq .title .sub{color:#2ee6c9}
   .menubtn{top:calc(var(--vvt,0px) + 12px)}
   .dock{bottom:var(--kb,0px);padding-bottom:max(10px,env(safe-area-inset-bottom))}
   #qPanel{max-height:calc(var(--vvh,100dvh) - 120px);overflow-y:auto;overscroll-behavior:contain}
-  .qmeta{margin-bottom:4px}
+  .qmeta{margin-bottom:4px;letter-spacing:.12em;white-space:nowrap}
+  /* answer reveal: no inner scrolling if it can be helped. The card can grow up to the band the bee needs, and the question
+     takes whatever room the verdict and answer leave, so the whole tossup shows whenever it fits */
+  #qPanel{display:flex;flex-direction:column}
+  #qPanel > *{flex:none}
+  .dock.revealing #qPanel{max-height:calc(var(--vvh,100dvh) - 170px)}
+  .dock.revealing #qPanel > .qrow{flex:1 1 auto;min-height:0}
+  .dock.revealing .qtext{flex:1 1 auto;height:auto;max-height:none;min-height:calc(2 * 1.5em + 2px)}
+  .dock.freqmode.revealing .qtext{flex:none;min-height:0}
+  /* the "Counts = ..." footnote is in How to Play; on a phone it only pushes the card taller */
+  .dock.freqmode .reveal .setline{display:none}
+  .acc,.yours,.setline{font-size:14px;line-height:1.4}
+  .reveal > *{margin:0 0 4px}
+  #btnNext{white-space:nowrap;padding:10px 14px}
   .dock.freqmode .qtext .fprompt{font-size:18px}
   .dock.freqmode .qtext .fsub{font-size:13px;line-height:1.4;margin-top:6px}
   /* 16px or more stops iOS from zooming the page when the answer box is tapped */
