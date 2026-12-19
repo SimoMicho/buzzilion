@@ -441,19 +441,21 @@ body.home-freq .title .sub{color:#2ee6c9}
   .dock{bottom:var(--kb,0px);padding-bottom:max(10px,env(safe-area-inset-bottom))}
   #qPanel{max-height:calc(var(--vvh,100dvh) - 120px);overflow-y:auto;overscroll-behavior:contain}
   .qmeta{margin-bottom:4px;letter-spacing:.12em;white-space:nowrap}
-  /* answer reveal: no inner scrolling if it can be helped. The card can grow up to the band the bee needs, and the question
-     takes whatever room the verdict and answer leave, so the whole tossup shows whenever it fits */
-  #qPanel{display:flex;flex-direction:column}
-  #qPanel > *{flex:none}
-  .dock.revealing #qPanel{max-height:calc(var(--vvh,100dvh) - 170px)}
-  .dock.revealing #qPanel > .qrow{flex:1 1 auto;min-height:0}
-  .dock.revealing .qtext{flex:1 1 auto;height:auto;max-height:none;min-height:calc(2 * 1.5em + 2px)}
-  .dock.freqmode.revealing .qtext{flex:none;min-height:0}
+  /* answer reveal: a compact card. The question stays a 2-line box you can scroll, and the verdict, answer and details
+     are sized down so the card stays in the bottom half and the tower keeps the top */
+  .dock.revealing .qtext{height:auto;max-height:calc(2 * 1.5em + 4px);font-size:15px}
+  .dock.freqmode.revealing .qtext{max-height:none}
+  .dock.revealing .reveal{padding-top:6px;margin-top:6px}
+  .slam{font-size:20px}
+  .revtop small,.revtop .sub2{font-size:11px}
+  .ansline{font-size:16px;line-height:1.35}
+  .ansline small{font-size:10px}
   /* the "Counts = ..." footnote is in How to Play; on a phone it only pushes the card taller */
   .dock.freqmode .reveal .setline{display:none}
-  .acc,.yours,.setline{font-size:14px;line-height:1.4}
-  .reveal > *{margin:0 0 4px}
-  #btnNext{white-space:nowrap;padding:10px 14px}
+  .acc,.yours,.setline{font-size:13px;line-height:1.35}
+  .setline{font-size:12px;opacity:.8}
+  .reveal > *{margin:0 0 2px}
+  #btnNext{white-space:nowrap;padding:8px 12px;min-height:40px;font-size:13px}
   .dock.freqmode .qtext .fprompt{font-size:18px}
   .dock.freqmode .qtext .fsub{font-size:13px;line-height:1.4;margin-top:6px}
   /* 16px or more stops iOS from zooming the page when the answer box is tapped */
@@ -466,6 +468,29 @@ body.home-freq .title .sub{color:#2ee6c9}
   .page{top:var(--vvt,0px);bottom:var(--kb,0px)}
   .popup{top:calc(var(--vvt,0px) + var(--vvh,100dvh) * .32)}
   .altbanner{top:calc(var(--vvt,0px) + 84px)}
+
+  /* menus: the buttons that matter (START RUN, SHARE, NEXT) are always on screen without scrolling */
+  .modal{padding:60px 10px 10px}
+  .modalbox{padding:14px 14px 12px}
+  #mUnl .lede{display:none}
+  #mUnl .h{margin-bottom:6px}
+  #mUnl .lab{margin:8px 0 6px}
+  #mUnl .chips{gap:6px}
+  #mUnl .chip{font-size:10px;padding:6px 9px;min-height:34px;letter-spacing:.06em}
+  #mUnl .row{flex-wrap:nowrap;justify-content:space-between;position:sticky;bottom:-12px;margin:12px -14px -12px;padding:10px 14px 12px;background:rgba(10,18,44,.98);border-top:2px solid #3a4f8a}
+  /* results: a shorter card so the tower and the bee's final height stay in view above it */
+  .results{max-height:calc(var(--vvh,100dvh) - 80px)}
+  .rcard{gap:6px;padding:12px 10px 10px}
+  .rlab{font-size:11px;margin-top:0}
+  .ralt b{font-size:46px}
+  .ralt span{font-size:20px}
+  .rank{font-size:15px}
+  .rtiles .pip{width:34px;height:38px;font-size:13px}
+  .rstats div{padding:5px 2px}
+  .rstats b{font-size:15px}
+  .rcard .neon.big{padding:12px 14px;font-size:16px;margin-top:2px}
+  .rrow .neon.tiny{min-height:34px;padding:6px 10px;font-size:11px}
+  .rfoot{font-size:10px;letter-spacing:.1em}
 
   /* keyboard open: about half the screen is left, so trim everything that isn't the question, the timer or the answer box */
   body.kb .dock{padding-bottom:6px}
