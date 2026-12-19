@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buzzilion</title>
+<meta name="claude:search" content="Buzzilion is a pixel-art quizbowl game set in an animated sunset meadow: real high school tossups are read word by word at the bottom of the screen and you buzz in and type the answer. Correct buzzes score 15 for a power or 10 like a real match, and earlier buzzes light more floors of a tall pixel tower while the camera climbs with the bee from the meadow to the stars. Press start for the once-a-day Daily Buzz, which hides one very hard Buzzilion, play Frequency mode where you name the rarest valid answer to a prompt, or open the side menu for Unlimited practice under a night sky, the archive and stats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="daily view-title">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+<div id="loading" class="loading"><p class="blink">LOADING QUESTIONS…</p></div>
+
+<button id="menuBtn" class="iconbtn menubtn" aria-label="Open menu" aria-expanded="false">☰</button>
+<div class="rail">
+  <button id="btnMute" class="iconbtn" aria-label="Sound on/off"></button>
+  <button id="btnHelp2" class="iconbtn" aria-label="How to play">?</button>
+</div>
+
+<aside id="side" class="side" aria-label="Menu">
+  <div class="sidelogo"><span id="sideBee" class="bee"></span>BUZZILION</div>
+  <nav class="nav">
+    <button data-go="daily" class="navbtn"><i>▲</i><span>DAILY BUZZ<small id="navDaily"></small></span></button>
+    <button data-go="freq" class="navbtn"><i>◆</i><span>FREQUENCY<small id="navFreq">name the rarest answer</small></span></button>
+    <button data-go="unl" class="navbtn"><i>∞</i><span>UNLIMITED<small>practice under the stars</small></span></button>
+    <button data-go="archive" class="navbtn"><i>↺</i><span>ARCHIVE<small>past dailies</small></span></button>
+    <button data-go="stats" class="navbtn"><i>★</i><span>STATS<small>your record</small></span></button>
+    <button data-go="help" class="navbtn"><i>?</i><span>HOW TO PLAY<small>scoring and the tower</small></span></button>
+  </nav>
+  <div class="sideset">
+    <label>READING SPEED
+      <select id="speed"><option value="3">SLOW</option><option value="4">NORMAL</option><option value="5.5">FAST</option></select>
+    </label>
+    <button id="btnMute2" class="toggle"></button>
+    <button id="btnTicks" class="toggle"></button>
+    <button id="btnAmb" class="toggle"></button>
+    <button id="btnQuit" class="toggle" hidden>✕ LEAVE THIS ROUND</button>
+  </div>
+  <p class="credit">Tossups from high school sets on QBReader (plus college sets for the daily Buzzilion) and the Illinois Masonic state and sectional packets. Frequency counts come from QBReader's answer frequency lists. Copyright stays with the writers. Personal practice only.</p>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+
+<!-- TITLE -->
+<section id="title" class="title">
+  <h1 class="logo" data-text="BUZZILION">BUZZILION</h1>
+  <p class="sub" id="tSub">THE DAILY BUZZ</p>
+  <p class="tagline" id="tTag">7 tossups · buzz early · climb higher</p>
+  <div class="titlebottom">
+    <p class="howlink"><button data-go="help">▸ HOW TO PLAY</button></p>
+    <button id="btnStart" class="neon big"><span>▲</span> <b id="startLabel">BEGIN CLIMB</b> <span>▲</span></button>
+    <div class="subrow">
+      <span id="tDaily" class="dno"></span>
+      <span class="spacer"></span>
+      <button data-go="archive" class="neon tiny">ARCHIVE ↺</button>
+      <button id="btnMode" class="neon tiny">FREQUENCY ◆</button>
+      <button id="btnTUnl" class="neon tiny">UNLIMITED ∞</button>
+    </div>
+    <p id="tInfo" class="tinfo"></p>
+  </div>
+</section>
+
+<!-- GAME HUD -->
+<header id="hud" class="hud" hidden>
+  <div class="hudc"><p id="gTitle" class="gtitle"></p><div class="pips" id="pips"></div></div>
+  <div class="hudr"><b id="score">0</b><small id="towerRank"></small><small class="alt">ALT <b id="altM">0</b> M</small><small id="altZone" class="azone">MEADOW</small></div>
+</header>
+
+<!-- BOTTOM DOCK: question / answer / reveal / results -->
+<section id="dock" class="dock" hidden>
+  <div id="qPanel" class="panel">
+    <div class="qmeta"><span id="qCat" class="cat"></span><span id="qNum"></span></div>
+    <div class="qrow">
+      <div id="qText" class="qtext"></div>
+      <div id="buzzRow" class="buzzcol">
+        <button id="btnBuzz" class="buzzer" aria-label="Buzz"><b>BUZZ</b><small>SPACE</small></button>
+        <p id="graceMsg" class="grace blink" hidden>LAST CHANCE</p>
+      </div>
+    </div>
+    <div id="answerZone" class="answerzone" hidden>
+      <div class="timer"><div id="timerBar"></div></div>
+      <p id="promptMsg" class="prompt" hidden></p>
+      <form id="ansForm" autocomplete="off">
+        <input id="ansInput" type="text" placeholder="type your answer, press enter" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your answer">
+        <button class="neon small" type="submit">ENTER</button>
+      </form>
+    </div>
+    <div id="reveal" class="reveal" hidden>
+      <div class="revtop">
+        <div id="tierSlam" class="slam"></div>
+        <button id="btnNext" class="neon small">NEXT ▶</button>
+      </div>
+      <div class="ansline"><small>ANSWER</small> <span id="ansLine"></span></div>
+      <p id="accList" class="acc"></p>
+      <p id="yourAns" class="yours"></p>
+      <p id="setLine" class="setline"></p>
+    </div>
+  </div>
+</section>
+<!-- RESULTS: Krillion-style summary card -->
+<section id="rPanel" class="results" hidden>
+  <div class="rcard">
+    <p class="rkick" id="rKicker"></p>
+    <p class="rlab">YOU CLIMBED</p>
+    <div class="ralt"><b id="rAlt">0</b><span>M</span></div>
+    <h2 id="rRank" class="rank"></h2>
+    <div id="rTiles" class="rtiles"></div>
+    <div class="rstats">
+      <div><b id="rScore">0</b><small id="rScoreLab">POINTS</small></div>
+      <div><b id="rFloors">0/63</b><small>FLOORS LIT</small></div>
+      <div><b id="rPowers">0</b><small id="rPowLab">POWERS</small></div>
+    </div>
+    <button id="btnShare" class="neon big"><span>▲</span> <b id="shareLabel">SHARE CLIMB</b> <span>▲</span></button>
+    <div class="rrow">
+      <button id="btnAns" class="neon tiny" aria-expanded="false">ANSWERS</button>
+      <button id="btnAgain" class="neon tiny" hidden>NEW RUN</button>
+      <button id="btnRArch" class="neon tiny">ARCHIVE</button>
+      <button id="btnRUnl" class="neon tiny">UNLIMITED</button>
+      <button id="btnMenu" class="neon tiny">TITLE</button>
+    </div>
+    <div id="rList" class="rlist" hidden></div>
+    <p id="rFoot" class="rfoot"></p>
+  </div>
+</section>
+<div id="popup" class="popup"></div>
+<div id="altBanner" class="altbanner" aria-live="polite"></div>
+
+<!-- FULL-SCREEN PAGES: archive and stats -->
+<section id="page" class="page" hidden aria-labelledby="pageTitle">
+  <div class="pagewrap">
+    <header class="pagehead">
+      <button id="pageBack" class="neon tiny" aria-label="Back">◀ BACK</button>
+      <h2 id="pageTitle" class="pagetitle"></h2>
+      <div class="ptabs" role="tablist"><button data-ptab="buzz" role="tab">DAILY BUZZ ▲</button><button data-ptab="freq" role="tab">FREQUENCY ◆</button></div>
+    </header>
+    <div id="pageBody" class="pagebody"></div>
+  </div>
+</section>
+
+<!-- MODAL PANELS -->
+<div id="modal" class="modal" hidden>
+  <div class="modalbox panel">
+    <button id="modalClose" class="iconbtn close" aria-label="Close">✕</button>
+    <div id="mUnl" class="mview" hidden>
+      <h2 class="h">UNLIMITED ∞</h2>
+      <p class="lede">Endless rounds of 7 from the whole archive, 2012 to now, under a night sky. Never uses questions from upcoming Daily Buzz rounds.</p>
+      <p class="lab">CATEGORIES</p><div class="chips" id="catChips"></div>
+      <p class="lab">DIFFICULTY</p><div class="chips" id="diffChips"></div>
+      <div class="row"><button id="btnUnl" class="neon small">▲ START RUN</button><p class="tinfo">BEST RUN <b id="unlBest">0</b></p></div>
+    </div>
+    <div id="mHelp" class="mview" hidden><h2 class="h">HOW TO PLAY</h2><div id="helpBody"></div></div>
+    <div id="mMsg" class="mview" hidden></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="bigBonus" class="bigbonus" hidden aria-live="polite"><div id="bbSpark" class="bbspark"></div><p id="bbKick" class="bbk">◆ YOU FOUND THE BUZZILION ◆</p><h2>ONE IN A<br>BUZZILION</h2><p id="bbPts" class="bbpts"></p></div>
+
+<script src="scene.js"></script>
+<script src="data/checker.js"></script>
+<script src="data/bank.js"></script>
+<script src="data/freq.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
