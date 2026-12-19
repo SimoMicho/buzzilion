@@ -469,6 +469,22 @@ body.home-freq .title .sub{color:#2ee6c9}
   .popup{top:calc(var(--vvt,0px) + var(--vvh,100dvh) * .32)}
   .altbanner{top:calc(var(--vvt,0px) + 84px)}
 
+  /* HUD: leave the menu button its own column so it never covers the tossup pips */
+  .hud{padding-left:68px;padding-right:10px}
+  .pips{gap:4px;justify-content:flex-start}
+  /* letter-spaced titles carry a trailing gap after the last letter; pad the left by the same amount so they sit centered */
+  .logo{padding-left:.02em}
+  .sub{padding-left:.35em}
+  .tagline{padding-left:.18em}
+
+  /* title: center the button row and the info lines under BEGIN CLIMB */
+  .titlebottom{text-align:center}
+  .howlink{text-align:center}
+  .subrow{justify-content:center}
+  .subrow .spacer{display:none}
+  .subrow .dno{flex-basis:100%;text-align:center}
+  .tinfo{text-align:center}
+
   /* menus: the buttons that matter (START RUN, SHARE, NEXT) are always on screen without scrolling */
   .modal{padding:60px 10px 10px}
   .modalbox{padding:14px 14px 12px}
@@ -506,4 +522,23 @@ body.home-freq .title .sub{color:#2ee6c9}
   body.kb .answerzone{margin-top:6px}
   body.kb .timer{margin-bottom:6px}
   body.kb .altbanner{display:none}
+}
+
+/* small phones (iPhone SE and similar): everything on the title and HUD has to fit 320-375px across */
+@media (max-width:380px){
+  .logo{font-size:min(44px,12.5vw)}
+  .neon.big{font-size:16px;padding:14px 10px;letter-spacing:.12em}
+  .title{padding-top:68px}
+  .sub{margin-top:14px}
+  .tagline{margin-top:10px;font-size:11px}
+  .titlebottom{gap:8px}
+  .subrow{gap:6px}
+  .subrow .neon.tiny{padding:6px 10px;min-height:36px}
+  .hudr #towerRank{display:none}
+  .pip{width:20px;height:20px}
+  .pips{gap:3px}
+}
+@media (max-width:700px) and (max-height:600px){
+  .title{padding-top:62px}
+  .tagline{display:none}
 }

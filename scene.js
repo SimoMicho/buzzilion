@@ -404,7 +404,7 @@ window.Scene = (() => {
   function setLayout(l, baseCss, focusCss) {
     S.layout = l; S.baseCss = baseCss; S.focusCss = focusCss;
     const narrow = innerWidth < 700;
-    S.towerXT = narrow ? (l === 'title' ? 0.9 : 0.5) : l === 'title' ? (innerWidth > 1100 ? 0.13 : 0.1) : l === 'results' ? 0.27 : 0.5; // in play the tower stands dead center
+    S.towerXT = narrow ? 0.5 : l === 'title' ? (innerWidth > 1100 ? 0.13 : 0.1) : l === 'results' ? 0.27 : 0.5; // in play the tower stands dead center
   }
   function beeSVG() { let r = ''; BEE.forEach((row, y) => [...row].forEach((c, x) => { if (BEE_COL[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${BEE_COL[c]}"/>`; })); return `<svg viewBox="0 0 16 12" aria-hidden="true">${r}</svg>`; }
   addEventListener('resize', resize);
