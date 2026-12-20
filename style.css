@@ -543,9 +543,7 @@ body.home-freq .title .sub{color:#2ee6c9}
   .tagline{display:none}
 }
 
-/* desktop: once the answer is revealed, show the whole question, ending included, instead of a 3-line box
-   that starts at the top and hides the last sentence (long tossups still scroll, but only past ~10 lines) */
-@media (min-width:701px){
-  .dock.revealing #qPanel{width:min(1040px,100%)}
-  .dock.revealing .qtext{max-height:min(calc(12 * 1.5em + 4px),44vh)}
-}
+
+/* the One in a Buzzilion moment: the answer card steps aside for the celebration and the climb, then fades back in */
+.dock{transition:opacity .35s ease}
+.dock.bbhide{opacity:0;pointer-events:none}

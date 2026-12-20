@@ -455,7 +455,7 @@ function nextTossup() {
   $('qCat').textContent = catName(q.it).toUpperCase();
   $('qNum').textContent = `TOSSUP ${G.i + 1} OF ${G.ids.length}`;
   $('qText').innerHTML = '';
-  $('answerZone').hidden = true; $('reveal').hidden = true; $('buzzRow').hidden = false; $('graceMsg').hidden = true; $('dock').classList.remove('revealing');
+  $('answerZone').hidden = true; $('reveal').hidden = true; $('buzzRow').hidden = false; $('graceMsg').hidden = true; $('dock').classList.remove('revealing', 'bbhide'); clearTimeout(bonusHold.t);
   requestAnimationFrame(relayout);
   dealCard(false);
   readTimer = setTimeout(readWord, 800);
@@ -533,8 +533,13 @@ function resolve(res) {
     if (b != null && i === Math.min(b, q.N) - 1) { const m = document.createElement('span'); m.className = 'bz'; m.textContent = 'BUZZ'; qt.appendChild(m); }
   });
   qt.scrollTop = 0;
-  // if even the revealed box can't hold the whole question, show its end: the giveaway is what you want to read after the answer
-  requestAnimationFrame(() => { if (qt.scrollHeight > qt.clientHeight + 2 && !$('dock').classList.contains('freqmode')) qt.scrollTop = qt.scrollHeight; });
+  // the revealed box is short: scroll it to where the reading stopped (the BUZZ mark, or the end if nobody buzzed or you
+  // buzzed on the last words), so a last-gasp buzz shows the end of the question rather than its first lines
+  requestAnimationFrame(() => {
+    if (qt.scrollHeight <= qt.clientHeight + 2) return;
+    const m = qt.querySelector('.bz');
+    qt.scrollTop = !m || b >= q.N - 1 ? qt.scrollHeight : Math.max(0, m.offsetTop - qt.offsetTop - qt.clientHeight + m.offsetHeight + 4);
+  });
   // the hidden bonus question: correct answers earn twice their buzz score on top, plus bonus floors
   const bonusQ = isBonus(q.it);
   if (bonusQ && res.pts) { res.bonusPts = res.pts * 2; res.pts += res.bonusPts; res.bricks += BONUS_FLOORS; res.note = `You found the Buzzilion · +${res.bonusPts} bonus points`; }
@@ -556,11 +561,12 @@ function resolve(res) {
   $('btnNext').textContent = G.i + 1 >= G.ids.length ? 'RESULTS ▶' : 'NEXT ▶';
   ({ ZENITH: SFX.zenith, POWER: SFX.power, UPDRAFT: SFX.deep, GLIDE: SFX.correct, LANDING: SFX.landing, BEATER: SFX.landing, MISS: SFX.wrong, DEAD: SFX.dead })[res.tier]();
   if (res.bonusPts) celebrateBonus(`+${res.bonusPts} BONUS POINTS`, res.tier);
-  if (res.pts) climbPopup('+' + res.pts, from);
+  else if (res.pts) climbPopup('+' + res.pts, from);
   rollNumber($('score'), prevScore, G.score, 900);
   requestAnimationFrame(relayout);
   setTimeout(() => {
     const ms = Scene.setBricks(G.bricks, from);
+    if (res.bonusPts) bonusHold(ms);
     SFX.climb(ms / 1000, Math.min(G.bricks.length, TOTAL_BRICKS) - Math.min(from, TOTAL_BRICKS));
     $('towerRank').textContent = towerLabel(G.bricks.length);
   }, 350);
@@ -624,7 +630,7 @@ function nextPrompt() {
   $('qCat').textContent = 'FREQUENCY';
   $('qNum').textContent = `PROMPT ${G.i + 1} OF ${G.ids.length}`;
   $('qText').innerHTML = `<span class="fprompt">${esc(P[0])}</span>`;
-  $('reveal').hidden = true; $('buzzRow').hidden = true; $('graceMsg').hidden = true; $('dock').classList.remove('revealing');
+  $('reveal').hidden = true; $('buzzRow').hidden = true; $('graceMsg').hidden = true; $('dock').classList.remove('revealing', 'bbhide'); clearTimeout(bonusHold.t);
   $('answerZone').hidden = false; $('promptMsg').hidden = true;
   $('ansInput').value = ''; $('ansInput').focus();
   requestAnimationFrame(relayout);
@@ -708,11 +714,12 @@ function resolveFreq(res, a) {
   $('btnNext').textContent = G.i + 1 >= G.ids.length ? 'RESULTS ▶' : 'NEXT ▶';
   ({ ZENITH: SFX.zenith, POWER: SFX.power, UPDRAFT: SFX.deep, GLIDE: SFX.correct, LANDING: SFX.landing, MISS: SFX.wrong, DEAD: SFX.dead })[res.tier]();
   if (res.bonusPts) celebrateBonus(`+${BONUS_FLOORS} BONUS FLOORS`, res.tier);
-  if (res.bricks) climbPopup(`+${Math.min(G.bricks.length, TOTAL_BRICKS) - Math.min(from, TOTAL_BRICKS)} FLOORS`, from);
+  else if (res.bricks) climbPopup(`+${Math.min(G.bricks.length, TOTAL_BRICKS) - Math.min(from, TOTAL_BRICKS)} FLOORS`, from);
   rollNumber($('score'), Scene.meters(Math.min(from, TOTAL_BRICKS)), metersOf(G), 900);
   requestAnimationFrame(relayout);
   setTimeout(() => {
     const ms = Scene.setBricks(G.bricks, from);
+    if (res.bonusPts) bonusHold(ms);
     SFX.climb(ms / 1000, Math.min(G.bricks.length, TOTAL_BRICKS) - Math.min(from, TOTAL_BRICKS));
     $('towerRank').textContent = towerLabel(G.bricks.length);
   }, 350);
@@ -731,9 +738,16 @@ function celebrateBonus(label, tier) {
   el.className = 'bigbonus lv' + lv; el.style.setProperty('--bbout', (2.6 + lv * 0.3).toFixed(1) + 's');
   const sp = $('bbSpark'); sp.innerHTML = '';
   for (let k = 0; k < 16 + lv * 14; k++) { const s = document.createElement('i'); s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's'; s.style.background = ['#ffec27', '#ff77a8', '#29adff', '#fff1e8', '#2ee6c9'][k % 5]; sp.appendChild(s); }
+  $('dock').classList.add('bbhide'); celebrateBonus.end = performance.now() + (3 + lv * 0.3) * 1000;
   el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
   SFX.bonus(lv);
   clearTimeout(celebrateBonus.t); celebrateBonus.t = setTimeout(() => { el.hidden = true; el.classList.remove('go'); }, (3 + lv * 0.3) * 1000);
+}
+// the answer card fades out while the Buzzilion celebration plays and the bee climbs, then fades back in
+function bonusHold(climbMs) {
+  const until = Math.max(celebrateBonus.end || 0, performance.now() + climbMs + 500);
+  clearTimeout(bonusHold.t);
+  bonusHold.t = setTimeout(() => $('dock').classList.remove('bbhide'), Math.max(0, until - performance.now()));
 }
 /* ---------- results ---------- */
 function finish() {
