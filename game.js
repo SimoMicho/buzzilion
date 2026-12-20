@@ -183,10 +183,11 @@ function prep(idx) {
 function sentenceOf(q, b) { let s = 0; while (s < q.ends.length && q.ends[s] + 1 < b) s++; return s; }
 
 /* ---------- scoring ---------- */
-// floors climbed per tier (Daily Buzz, Unlimited and Frequency). 7 powers reach the roof exactly, like the old 4-of-28.
+// floors climbed per tier (Daily Buzz, Unlimited and Frequency). The roof is 70 floors: 7 powers (63) fall short, so the top
+// takes a near-perfect day, about 4 zeniths and 3 powers, or 3 zeniths, 4 powers and the Buzzilion.
 const GAIN = { ZENITH: 11, POWER: 9, UPDRAFT: 7, DEEP: 7, GLIDE: 4, LANDING: 2, GIVEAWAY: 2, BEATER: 1 };
 const BONUS_FLOORS = 5;
-const FLOORS_V = 2;   // records saved before the 63-floor tower get their floors re-counted from their logs
+const FLOORS_V = 3;   // records saved before the 70-floor tower get their floors re-counted from their logs (v1: 28 floors, v2: 63)
 const r10 = x => Math.round(x / 10) * 10;
 function scoreBuzz(q, b) { // b = words heard when buzzing (N+1 means after the question ended)
   const clue = Math.min(sentenceOf(q, b), q.ends.length - 1) + 1;
@@ -333,8 +334,8 @@ function promptList(ansHtml) { const m = ansHtml.replace(/<[^>]+>/g, '').match(/
 
 
 /* ---------- tower ranks (the tower itself is drawn in scene.js) ---------- */
-const ROWS = [16, 14, 11, 9, 7, 4, 2];
-const TOTAL_BRICKS = Scene.FLOORS;   // 63
+const ROWS = [18, 15, 12, 10, 8, 5, 2];   // floors per rank band, 70 in all
+const TOTAL_BRICKS = Scene.FLOORS;   // 70
 const RANKS = ['GROUND FLOOR', 'LANDING PAD', 'CLUE CLIMBER', 'UPDRAFT RIDER', 'LEAD-IN READER', 'CLOUD WALKER', 'THE SPIRE', 'APEX'];
 function rankFor(n) { if (n >= TOTAL_BRICKS) return RANKS[7]; let acc = 0; for (let r = 0; r < ROWS.length; r++) { acc += ROWS[r]; if (n < acc) return RANKS[r]; } return RANKS[7]; }
 function rowOf(n) { let acc = 0; for (let r = 0; r < ROWS.length; r++) { acc += ROWS[r]; if (n < acc) return r; } return 6; }
@@ -1116,7 +1117,7 @@ if (window.ResizeObserver) new ResizeObserver(() => { if (VIEW === 'game') syncV
 setInterval(() => { if (VIEW === 'title' && $('modal').hidden && $('page').hidden) renderTitle(); }, 30000);
 
 /* ---------- boot ---------- */
-// the tower grew from 28 to 63 floors: re-count saved climbs from their logs (points never change), once
+// the tower grew (28 floors, then 63, now 70): re-count saved climbs from their logs (points never change), once
 function migrateFloors() {
   const floorsFor = log => { const b = []; for (const r of log || []) { const n = (GAIN[r.tier] || 0) + (r.bonus && r.bonusPts ? BONUS_FLOORS : 0); for (let k = 0; k < n && b.length < TOTAL_BRICKS; k++) b.push(r.tier); } return b; };
   for (const key of ['daily', 'fdaily']) {
@@ -1124,10 +1125,15 @@ function migrateFloors() {
     for (const i in all) { const r = all[i]; if (!r || (r.fv || 1) >= FLOORS_V) continue; r.bricks = floorsFor(r.log); if (r.done) r.rank = rankFor(r.bricks.length); r.fv = FLOORS_V; changed = true; }
     if (changed) store.set(key, all);
   }
-  if (store.get('floorsV', 1) < FLOORS_V) {
-    // the best endless Frequency run was saved as metres on the old 28-floor curve: map it onto the new one
-    const old = store.get('fBestM', 0);
-    if (old > 0) { const B = (8848 - 2800) / 784, f = (-100 + Math.sqrt(10000 + 4 * B * old)) / (2 * B); store.set('fBestM', Scene.meters(Math.min(TOTAL_BRICKS, Math.round(f * 2.25)))); }
+  const was = store.get('floorsV', 1);
+  if (was < FLOORS_V) {
+    // best runs are saved in metres on the old tower's curve: turn them back into floors, then into metres on this tower
+    const floorsOn = (m, n) => { const A = n === 28 ? 100 : 60, B = (8848 - A * n) / (n * n); return (-A + Math.sqrt(A * A + 4 * B * m)) / (2 * B); };
+    const oldN = was <= 1 ? 28 : 63, scale = was <= 1 ? 2.25 : 1;
+    for (const k of ['fBestM', 'unlBestM']) {
+      const old = store.get(k, 0);
+      if (old > 0 && (k === 'fBestM' || was >= 2)) store.set(k, Scene.meters(Math.min(TOTAL_BRICKS, Math.round(floorsOn(old, oldN) * scale))));
+    }
     store.set('floorsV', FLOORS_V);
   }
 }

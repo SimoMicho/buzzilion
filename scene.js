@@ -4,7 +4,7 @@
    through the clouds, to the stars. Sunset palette for the Daily Buzz, night for Unlimited. */
 window.Scene = (() => {
   const cv = document.getElementById('scene'), ctx = cv.getContext('2d');
-  const FLOORS = 63, FLOOR_H = 16, BASE_H = 22, TW = 46;
+  const FLOORS = 70, FLOOR_H = 16, BASE_H = 22, TW = 46;
   // altitude grows faster the higher you climb: 61 m for the first floor, 8,848 m (Everest) at the roof
   const ALT_A = 60, ALT_B = (8848 - ALT_A * FLOORS) / (FLOORS * FLOORS);
   const altOf = f => Math.round(ALT_A * f + ALT_B * f * f);
@@ -230,7 +230,7 @@ window.Scene = (() => {
     }
   }
 
-  /* the tower: foundation with a door, 28 floors with two windows each,
+  /* the tower: foundation with a door, 70 floors with two windows each,
      a ledge and pennant every 7 floors, battlements, a cone roof and a beacon */
   function drawTower(p, t) {
     const L = towerLeft(), now = performance.now(), gy = sy(0), by = sy(BASE_H), cx = L + TW / 2;
