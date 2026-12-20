@@ -533,6 +533,8 @@ function resolve(res) {
     if (b != null && i === Math.min(b, q.N) - 1) { const m = document.createElement('span'); m.className = 'bz'; m.textContent = 'BUZZ'; qt.appendChild(m); }
   });
   qt.scrollTop = 0;
+  // if even the revealed box can't hold the whole question, show its end: the giveaway is what you want to read after the answer
+  requestAnimationFrame(() => { if (qt.scrollHeight > qt.clientHeight + 2 && !$('dock').classList.contains('freqmode')) qt.scrollTop = qt.scrollHeight; });
   // the hidden bonus question: correct answers earn twice their buzz score on top, plus bonus floors
   const bonusQ = isBonus(q.it);
   if (bonusQ && res.pts) { res.bonusPts = res.pts * 2; res.pts += res.bonusPts; res.bricks += BONUS_FLOORS; res.note = `You found the Buzzilion · +${res.bonusPts} bonus points`; }

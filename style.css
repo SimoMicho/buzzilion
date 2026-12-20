@@ -542,3 +542,10 @@ body.home-freq .title .sub{color:#2ee6c9}
   .title{padding-top:62px}
   .tagline{display:none}
 }
+
+/* desktop: once the answer is revealed, show the whole question, ending included, instead of a 3-line box
+   that starts at the top and hides the last sentence (long tossups still scroll, but only past ~10 lines) */
+@media (min-width:701px){
+  .dock.revealing #qPanel{width:min(1040px,100%)}
+  .dock.revealing .qtext{max-height:min(calc(12 * 1.5em + 4px),44vh)}
+}
