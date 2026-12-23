@@ -456,6 +456,7 @@ function nextTossup() {
   $('qCat').textContent = catName(q.it).toUpperCase();
   $('qNum').textContent = `TOSSUP ${G.i + 1} OF ${G.ids.length}`;
   $('qText').innerHTML = '';
+  $('btnBuzz').classList.remove('last'); $('btnBuzz').querySelector('small').textContent = 'SPACE';
   $('answerZone').hidden = true; $('reveal').hidden = true; $('buzzRow').hidden = false; $('graceMsg').hidden = true; $('dock').classList.remove('revealing', 'bbhide'); clearTimeout(bonusHold.t);
   requestAnimationFrame(relayout);
   dealCard(false);
@@ -480,7 +481,9 @@ function readWord() {
   readTimer = setTimeout(readWord, ms);
 }
 function startGrace() {
-  G.state = 'grace'; $('graceMsg').hidden = false;
+  // last gasp: the card stays exactly as it is (no new line that would widen the buzzer column and push the text);
+  // the buzzer's own label just turns into a blinking LAST CHANCE
+  G.state = 'grace'; $('btnBuzz').classList.add('last'); $('btnBuzz').querySelector('small').textContent = 'LAST CHANCE';
   graceTimer = setTimeout(() => { if (G && G.state === 'grace') resolve({ tier: 'DEAD', pts: 0, bricks: 0, note: 'Nobody buzzed' }); }, GRACE_SECS * 1000);
 }
 function buzz() {

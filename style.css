@@ -547,3 +547,9 @@ body.home-freq .title .sub{color:#2ee6c9}
 /* the One in a Buzzilion moment: the answer card steps aside for the celebration and the climb, then fades back in */
 .dock{transition:opacity .35s ease}
 .dock.bbhide{opacity:0;pointer-events:none}
+
+/* last gasp: the buzzer label changes in place, so the question card never reflows */
+.buzzer small{white-space:nowrap}
+.buzzer.last small{color:#fff1a8;opacity:1;letter-spacing:.04em;font-size:9px;animation:lastblink .5s steps(1) infinite}
+@keyframes lastblink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.buzzer.last small{animation:none}}
