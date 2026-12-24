@@ -457,7 +457,7 @@ function nextTossup() {
   $('qNum').textContent = `TOSSUP ${G.i + 1} OF ${G.ids.length}`;
   $('qText').innerHTML = '';
   $('btnBuzz').classList.remove('last'); $('btnBuzz').querySelector('small').textContent = 'SPACE';
-  $('answerZone').hidden = true; $('reveal').hidden = true; $('buzzRow').hidden = false; $('graceMsg').hidden = true; $('dock').classList.remove('revealing', 'bbhide'); clearTimeout(bonusHold.t);
+  $('answerZone').hidden = true; $('reveal').hidden = true; $('buzzRow').hidden = false; $('buzzRow').classList.remove('held'); $('graceMsg').hidden = true; $('dock').classList.remove('revealing', 'bbhide'); clearTimeout(bonusHold.t);
   requestAnimationFrame(relayout);
   dealCard(false);
   readTimer = setTimeout(readWord, 800);
@@ -492,8 +492,10 @@ function buzz() {
   G.buzzAt = G.state === 'grace' ? G.q.N + 1 : Math.max(1, G.shown);
   G.state = 'answering';
   SFX.buzz(); const b = $('btnBuzz'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160);
-  const mark = document.createElement('span'); mark.className = 'bz'; mark.textContent = 'BUZZ'; $('qText').appendChild(mark);
-  $('buzzRow').hidden = true; $('answerZone').hidden = false; $('promptMsg').hidden = true;
+  const mark = document.createElement('span'); mark.className = 'bz'; mark.textContent = 'BUZZ'; const qt = $('qText'); qt.appendChild(mark);
+  // the buzzer keeps its space (just invisible) so the question text doesn't reflow wider and jump when you buzz
+  $('buzzRow').classList.add('held'); $('answerZone').hidden = false;
+  requestAnimationFrame(() => { qt.scrollTop = qt.scrollHeight; }); $('promptMsg').hidden = true;
   $('ansInput').value = ''; $('ansInput').focus();
   requestAnimationFrame(relayout);
   runAnswerTimer();

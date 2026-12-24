@@ -553,3 +553,7 @@ body.home-freq .title .sub{color:#2ee6c9}
 .buzzer.last small{color:#fff1a8;opacity:1;letter-spacing:.04em;font-size:9px;animation:lastblink .5s steps(1) infinite}
 @keyframes lastblink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.buzzer.last small{animation:none}}
+
+/* after a buzz the buzzer is hidden but keeps its width, so the question text stays put */
+.buzzcol.held{visibility:hidden;pointer-events:none}
+@media (max-width:699px){.buzzcol.held{display:none}}
